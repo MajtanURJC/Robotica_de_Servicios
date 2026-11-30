@@ -1,0 +1,18 @@
+# Practica 5: Montecarlo Laser Loc
+## Incorporar el movimiento de la P1
+https://github.com/user-attachments/assets/1458c9bc-43cd-47b0-89b6-a807d7806f34
+
+## Entender particulas
+https://github.com/user-attachments/assets/384d9951-7cb2-4ce2-8e93-5cdea06edc9d
+
+## Modelo de movimiento
+https://github.com/user-attachments/assets/987f973f-9918-48ba-91b7-f95e39a8bfad
+
+## Modelo de observación y resultado final
+https://github.com/user-attachments/assets/10aaae72-22c6-44d1-bd5b-839aa93a461e
+
+## Mejora modelo de Montecarlo -> Montecarlo Adaptativo
+Uploading Adaptativo.mp4…
+
+
+
