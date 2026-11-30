@@ -26,21 +26,37 @@ De esta forma, las partículas van siguiendo el movimiento del robot, pero mante
 
 https://github.com/user-attachments/assets/987f973f-9918-48ba-91b7-f95e39a8bfad
 
-## Modelo de observación y resultado final
+## Modelo de observación
 
-El modelo de movimiento es una parte fundamental de la localización mediante Monte Carlo. Su objetivo es conseguir que las partículas se muevan de forma similar al robot real cada vez que este se desplaza o gira.
+El modelo de observación se encarga de comprobar qué partículas representan mejor la posición real del robot utilizando las medidas obtenidas por el sensor láser. Para ello, se simulan las lecturas que debería obtener el láser si el robot estuviera situado en la posición y orientación de cada partícula.
 
-Sin embargo, el movimiento del robot no es completamente exacto, ya que existen pequeños errores producidos por los motores, el rozamiento y otros factores. Por eso, en lugar de aplicar exactamente el mismo movimiento a todas las partículas, se introduce un pequeño ruido aleatorio que representa esa incertidumbre.
+En nuestro caso, se seleccionan varios rayos del sensor láser y, para cada partícula, se calcula la distancia desde su posición hasta encontrar un obstáculo en el mapa. De esta forma, obtenemos unas medidas simuladas que podemos comparar con las lecturas reales del láser del robot.
 
-En nuestra implementación utilizamos la **odometría** para obtener los cambios de posición en X e Y y el cambio de orientación (yaw). A partir de estos datos calculamos la distancia recorrida y el giro realizado por el robot.
+Una vez calculadas estas distancias, se obtiene el error entre las medidas simuladas y las reales. Cuanto menor sea la diferencia entre ambas, más probable será que la partícula se encuentre cerca de la posición real del robot. Por tanto, se le asignará un peso mayor. Por el contrario, si las distancias simuladas no coinciden con las lecturas del sensor, la partícula recibirá un peso menor, ya que su posición no representa correctamente el entorno observado.
 
-Después, aplicamos estos movimientos a cada partícula teniendo en cuenta su propia orientación. Para ello, también se calcula una orientación intermedia entre la inicial y la final, que permite obtener correctamente el desplazamiento en los ejes X e Y.
+Este proceso se repite para todas las partículas, de manera que cada una obtiene un peso en función de lo bien que sus medidas simuladas coinciden con las del sensor. Finalmente, estos pesos se normalizan para que puedan utilizarse como probabilidades durante el proceso de selección. Así, las partículas que mejor explican las observaciones del láser tendrán más posibilidades de mantenerse en las siguientes iteraciones.
 
-Además, añadimos ruido aleatorio tanto a la distancia recorrida como al giro. Este ruido depende del movimiento realizado y está controlado mediante unos parámetros que determinan la incertidumbre introducida.
+## Algoritmo de la ruleta y remuestreo
 
-Por último, comprobamos que las nuevas posiciones de las partículas se encuentren en zonas libres del mapa, descartando aquellas que terminen dentro de paredes u obstáculos.
+Una vez calculados los pesos de todas las partículas, se realiza un proceso de remuestreo mediante el algoritmo de la ruleta. El objetivo es seleccionar un nuevo conjunto de partículas dando más importancia a aquellas que tienen una mayor probabilidad de representar correctamente la posición del robot.
 
-De esta forma, conseguimos que las partículas sigan aproximadamente el movimiento del robot, pero manteniendo pequeñas diferencias entre ellas. Esto permite representar la incertidumbre de la odometría y corregir posteriormente la estimación utilizando las lecturas del láser.
+Para realizar esta selección, se construye una suma acumulada con los pesos de todas las partículas. Después, se genera un número aleatorio y se comprueba en qué intervalo de esa suma se encuentra. La partícula correspondiente a ese intervalo es la seleccionada. De esta forma, las partículas con pesos más altos ocupan intervalos más grandes y, por tanto, tienen más posibilidades de ser elegidas varias veces. En cambio, las partículas con pesos pequeños tienen menos posibilidades de pasar al siguiente conjunto.
+
+Este procedimiento permite concentrar progresivamente las partículas en las zonas del mapa que parecen más probables según las observaciones del láser. Sin embargo, si únicamente se seleccionaran las partículas con mayor peso, se podría perder diversidad y acabar teniendo muchas partículas prácticamente iguales.
+
+Para evitarlo, después de la selección se introduce un pequeño ruido aleatorio en la posición y orientación de las partículas. Esto permite generar pequeñas variaciones entre ellas y explorar posiciones cercanas, en lugar de mantener siempre las mismas estimaciones.
+
+Además, se reserva un pequeño porcentaje del conjunto de partículas para generar nuevas partículas en posiciones aleatorias del espacio libre del mapa. Esta medida permite seguir explorando otras zonas y resulta especialmente útil cuando el algoritmo pierde la localización o las partículas se concentran en una región incorrecta.
+
+### Problemas encontrados y elección del número de partículas
+
+Uno de los principales problemas que he tenido durante las pruebas ha sido encontrar un número adecuado de partículas para conseguir una buena convergencia. He observado que este parámetro influye bastante en el comportamiento del algoritmo y que existe un equilibrio complicado entre la rapidez con la que se localiza el robot y la calidad de esa localización.
+
+Cuando utilizaba un número bajo de partículas, el algoritmo tardaba muchísimo en converger, ya que tenía menos posibilidades de explorar correctamente el espacio y encontrar la posición adecuada. Por otro lado, al utilizar un número elevado de partículas, conseguía converger mucho antes, pero el resultado de la localización era bastante peor y el comportamiento general no era tan bueno.
+
+Después de realizar distintas pruebas, finalmente elegí utilizar **500 partículas**, ya que consideré que era un valor que ofrecía un equilibrio entre ambos problemas. Con esta cantidad conseguía una convergencia suficientemente rápida sin perjudicar tanto la calidad de la localización. Por tanto, fue el valor que mejores resultados me proporcionó en las pruebas realizadas.
+
+## Resultado Montecarlos
 
 El resultado final sería este:
 
