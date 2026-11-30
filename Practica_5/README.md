@@ -12,7 +12,9 @@ https://github.com/user-attachments/assets/987f973f-9918-48ba-91b7-f95e39a8bfad
 https://github.com/user-attachments/assets/10aaae72-22c6-44d1-bd5b-839aa93a461e
 
 ## Mejora modelo de Montecarlo -> Montecarlo Adaptativo
-Uploading Adaptativo.mp4…
+https://github.com/user-attachments/assets/ba5b826b-ad78-4520-b50f-5dabf768b39f
+
+
 
 
 
