@@ -14,13 +14,6 @@ https://github.com/user-attachments/assets/1458c9bc-43cd-47b0-89b6-a807d7806f34
 
 También he ido entendiendo mejor cómo funcionan las partículas y los parámetros que controlan su comportamiento, como el número mínimo y máximo, el ruido que se les aplica al moverse y los pesos que tiene cada una. He aprendido cómo se desplazan según el movimiento del robot, utilizando la odometría para actualizar su posición y orientación, y cómo el láser ayuda a saber qué partículas están mejor situadas. Además, he entendido cómo funciona la ruleta, que selecciona las partículas con mayor probabilidad para generar una nueva población. 
 
-### Problemas con la posición de las partículas
-
-Otro de los problemas que he tenido durante el desarrollo ha sido controlar la posición de las partículas dentro del mapa. Al principio, algunas partículas llegaban a situarse dentro de las paredes o en zonas ocupadas por obstáculos, lo que provocaba que la distribución de partículas no fuera correcta y podía afectar al funcionamiento del algoritmo.
-
-Para solucionarlo, tuve que controlar que las partículas se encontraran siempre en zonas libres del mapa. De esta manera, cuando una partícula se genera o cambia de posición, se comprueba que la nueva ubicación no coincida con una pared ni con un obstáculo. Si se encuentra en una zona ocupada, esa partícula se descarta y se genera otra en una posición válida.
-
-Fue un aspecto que tuve que ajustar durante las pruebas, ya que era importante evitar que el algoritmo trabajase con partículas situadas en posiciones físicamente imposibles para el robot.
 
 https://github.com/user-attachments/assets/384d9951-7cb2-4ce2-8e93-5cdea06edc9d
 
@@ -64,6 +57,14 @@ Uno de los principales problemas que he tenido durante las pruebas ha sido encon
 Cuando utilizaba un número bajo de partículas, el algoritmo tardaba muchísimo en converger, ya que tenía menos posibilidades de explorar correctamente el espacio y encontrar la posición adecuada. Por otro lado, al utilizar un número elevado de partículas, conseguía converger mucho antes, pero el resultado de la localización era bastante peor y el comportamiento general no era tan bueno.
 
 Después de realizar distintas pruebas, finalmente elegí utilizar **500 partículas**, ya que consideré que era un valor que ofrecía un equilibrio entre ambos problemas. Con esta cantidad conseguía una convergencia suficientemente rápida sin perjudicar tanto la calidad de la localización. Por tanto, fue el valor que mejores resultados me proporcionó en las pruebas realizadas.
+
+## Problemas con la posición de las partículas
+
+Otro de los problemas que he tenido durante el desarrollo ha sido controlar la posición de las partículas dentro del mapa. Al principio, algunas partículas llegaban a situarse dentro de las paredes o en zonas ocupadas por obstáculos, lo que provocaba que la distribución de partículas no fuera correcta y podía afectar al funcionamiento del algoritmo.
+
+Para solucionarlo, tuve que controlar que las partículas se encontraran siempre en zonas libres del mapa. De esta manera, cuando una partícula se genera o cambia de posición, se comprueba que la nueva ubicación no coincida con una pared ni con un obstáculo. Si se encuentra en una zona ocupada, esa partícula se descarta y se genera otra en una posición válida.
+
+Fue un aspecto que tuve que ajustar durante las pruebas, ya que era importante evitar que el algoritmo trabajase con partículas situadas en posiciones físicamente imposibles para el robot.
 
 ## Resultado Montecarlos
 
