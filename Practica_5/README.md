@@ -1,6 +1,12 @@
 # Practica 5: Montecarlo Laser Loc
 ## Incorporar el movimiento de la P1
-Lo primero de todo fue recuperar el movimiento implementado en el código anterior y volver a integrarlo en esta nueva versión. Para ello, se reutilizó la lógica del movimiento existente, adaptándola e implementándola mediante las transformadas de posición y las demás transformaciones necesarias para conseguir que el movimiento de la P1 funcionase correctamente.
+Lo primero de todo fue recuperar el movimiento implementado en el código de la P1 y volver a integrarlo en esta nueva versión. Para ello, se reutilizó la lógica anterior, adaptándola para trabajar con las transformadas de posición y orientación del robot, de manera que el movimiento real obtenido mediante la odometría se trasladase correctamente a las partículas del filtro.
+
+A partir de los cambios registrados en la posición y orientación del robot, se calcula el desplazamiento y el giro realizados. Estos movimientos se aplican posteriormente a cada partícula, incorporando un pequeño ruido aleatorio para representar los posibles errores de movimiento y conseguir que las partículas evolucionen de forma similar al robot real. Además, se comprueba que las nuevas posiciones se encuentren en zonas libres del mapa, descartando aquellas que colisionan con obstáculos.
+
+En cuanto al movimiento del robot, se mantiene un control reactivo basado en las lecturas del láser. El robot avanza en línea recta mientras no detecta ningún obstáculo a una distancia inferior al umbral establecido. Cuando encuentra uno, se detiene y compara las distancias detectadas a izquierda y derecha para decidir hacia qué lado girar. De esta forma, gira hacia el lado que presenta mayor espacio libre durante un tiempo determinado y, una vez finalizado el giro, vuelve a avanzar.
+
+Así, se consigue recuperar el comportamiento de movimiento de la P1 e integrarlo con el sistema de localización mediante Monte Carlo, utilizando simultáneamente la odometría para actualizar las partículas y el láser para corregir la estimación de la posición.
 
 https://github.com/user-attachments/assets/1458c9bc-43cd-47b0-89b6-a807d7806f34
 
