@@ -1,5 +1,7 @@
 # Practica 5: Montecarlo Laser Loc
 ## Incorporar el movimiento de la P1
+Lo primero de todo fue recuperar el movimiento implementado en el código anterior y volver a integrarlo en esta nueva versión. Para ello, se reutilizó la lógica del movimiento existente, adaptándola e implementándola mediante las transformadas de posición y las demás transformaciones necesarias para conseguir que el movimiento de la P1 funcionase correctamente.
+
 https://github.com/user-attachments/assets/1458c9bc-43cd-47b0-89b6-a807d7806f34
 
 ## Entender particulas
