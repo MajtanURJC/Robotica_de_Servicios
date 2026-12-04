@@ -1,12 +1,12 @@
 # Practica 5: Montecarlo Laser Loc
 ## Incorporar el movimiento de la P1
-Lo primero de todo fue recuperar el movimiento implementado en el código de la P1 y volver a integrarlo en esta nueva versión. Para ello, se reutilizó la lógica anterior, adaptándola para trabajar con las transformadas de posición y orientación del robot, de manera que el movimiento real obtenido mediante la odometría se trasladase correctamente a las partículas del filtro.
+Lo primero que se hizo fue recuperar e integrar todo lo relacionado con el tratamiento del mapa y de las posiciones del robot desarrollado en la P1. Para ello, se reutilizó la lógica anterior, adaptándola a la nueva estructura del proyecto para poder trabajar correctamente con la información del mapa, identificar las zonas libres y los obstáculos y comprobar la validez de las distintas posiciones.
 
-A partir de los cambios registrados en la posición y orientación del robot, se calcula el desplazamiento y el giro realizados. Estos movimientos se aplican posteriormente a cada partícula, incorporando un pequeño ruido aleatorio para representar los posibles errores de movimiento y conseguir que las partículas evolucionen de forma similar al robot real. Además, se comprueba que las nuevas posiciones se encuentren en zonas libres del mapa, descartando aquellas que colisionan con obstáculos.
+Por otro lado, se implementó un nuevo sistema de movimiento para el robot basado en las lecturas del láser. El objetivo es conseguir que el robot pueda desplazarse por el entorno evitando los obstáculos y tomando decisiones en función del espacio disponible a su alrededor.
 
-En cuanto al movimiento del robot, se mantiene un control reactivo basado en las lecturas del láser. El robot avanza en línea recta mientras no detecta ningún obstáculo a una distancia inferior al umbral establecido. Cuando encuentra uno, se detiene y compara las distancias detectadas a izquierda y derecha para decidir hacia qué lado girar. De esta forma, gira hacia el lado que presenta mayor espacio libre durante un tiempo determinado y, una vez finalizado el giro, vuelve a avanzar.
+El funcionamiento consiste en avanzar en línea recta mientras no se detecta ninguna pared u obstáculo a una distancia inferior al umbral establecido. Cuando el robot detecta que tiene un obstáculo delante, analiza las distancias obtenidas mediante el láser tanto por el lado izquierdo como por el derecho. A partir de estas lecturas, determina hacia qué lado dispone de mayor espacio libre y realiza un giro en esa dirección durante un tiempo determinado. Una vez finalizado el giro, vuelve a avanzar en línea recta hasta encontrar un nuevo obstáculo.
 
-Así, se consigue recuperar el comportamiento de movimiento de la P1 e integrarlo con el sistema de localización mediante Monte Carlo, utilizando simultáneamente la odometría para actualizar las partículas y el láser para corregir la estimación de la posición.
+De esta manera, se consigue combinar el tratamiento del mapa y de las posiciones recuperado con un nuevo comportamiento de movimiento autónomo, permitiendo que el robot explore el entorno y evite las paredes y otros obstáculos mediante la información proporcionada por el sensor láser:
 
 https://github.com/user-attachments/assets/1458c9bc-43cd-47b0-89b6-a807d7806f34
 
