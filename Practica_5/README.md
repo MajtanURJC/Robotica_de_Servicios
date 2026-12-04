@@ -86,6 +86,11 @@ Así consigo que el filtro utilice más recursos cuando está perdido o tiene du
 
 https://github.com/user-attachments/assets/ba5b826b-ad78-4520-b50f-5dabf768b39f
 
+Por último, una prueba de que el sistema es robusto ante condiciones extremas en la que hemos doblado la velocidad lineal y angular:
+
+https://github.com/user-attachments/assets/6ade2d58-ae72-4b1a-a88b-564e2859ce1b
+
+
 
 
 
