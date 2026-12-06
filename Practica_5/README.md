@@ -12,7 +12,7 @@ https://github.com/user-attachments/assets/1458c9bc-43cd-47b0-89b6-a807d7806f34
 
 ## Entender particulas
 
-También he ido entendiendo mejor cómo funcionan las partículas y los parámetros que controlan su comportamiento, como el número mínimo y máximo, el ruido que se les aplica al moverse y los pesos que tiene cada una. He aprendido cómo se desplazan según el movimiento del robot, utilizando la odometría para actualizar su posición y orientación, y cómo el láser ayuda a saber qué partículas están mejor situadas. Además, he entendido cómo funciona la ruleta, que selecciona las partículas con mayor probabilidad para generar una nueva población. 
+También he ido entendiendo mejor cómo funcionan las partículas y los parámetros que controlan su comportamiento, como el número mínimo y máximo, el ruido que se les aplica al moverse y los pesos que tiene cada una. He aprendido cómo se desplazan según el movimiento del robot, utilizando la odometría para actualizar su posición y orientación, y cómo el láser ayuda a saber qué partículas están mejor situadas. Además, he entendido cómo funciona la ruleta, que selecciona las partículas con mayor probabilidad para generar una nueva población. Por ahora en este video solo se puede ver como he entendido como mostrarlas y usarlas:
 
 
 https://github.com/user-attachments/assets/384d9951-7cb2-4ce2-8e93-5cdea06edc9d
