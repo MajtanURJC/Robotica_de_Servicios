@@ -18,7 +18,6 @@ También he ido entendiendo mejor cómo funcionan las partículas y los parámet
 https://github.com/user-attachments/assets/384d9951-7cb2-4ce2-8e93-5cdea06edc9d
 
 ## Modelo de movimiento
-En el siguiente paso, he trabajado para evitar que las partículas puedan situarse dentro de las paredes o los obstáculos del mapa. Para ello, he implementado una comprobación que verifica que tanto la posición actual de cada partícula como su nueva posición después de moverse se encuentren en una zona libre. Si alguna partícula acaba dentro de un obstáculo, se descarta y se genera otra para mantener el número de partículas establecido.
 
 Por otro lado, he implementado el modelo de movimiento para conseguir que las partículas se desplacen de una forma similar al robot real. Para ello, utilizo los cambios de posición y orientación obtenidos mediante la odometría, aplicando ese desplazamiento y giro a cada una de las partículas. También he añadido un pequeño ruido aleatorio tanto a la distancia recorrida como al giro, simulando así los posibles errores que puede cometer el robot durante su movimiento.
 
@@ -65,6 +64,12 @@ Otro de los problemas que he tenido durante el desarrollo ha sido controlar la p
 Para solucionarlo, tuve que controlar que las partículas se encontraran siempre en zonas libres del mapa. De esta manera, cuando una partícula se genera o cambia de posición, se comprueba que la nueva ubicación no coincida con una pared ni con un obstáculo. Si se encuentra en una zona ocupada, esa partícula se descarta y se genera otra en una posición válida.
 
 Fue un aspecto que tuve que ajustar durante las pruebas, ya que era importante evitar que el algoritmo trabajase con partículas situadas en posiciones físicamente imposibles para el robot.
+
+### Particulas en paredes
+
+Durante el desarrollo, me encontré con un problema: algunas partículas podían acabar situándose dentro de las paredes o de los obstáculos del mapa después de aplicar el movimiento. Esto suponía un problema, ya que esas posiciones no son válidas y no representan una posible ubicación real del robot. Además, podían afectar negativamente a la estimación de su posición y al funcionamiento del filtro de partículas.
+
+Para solucionarlo, he implementado una comprobación que verifica que la posición de cada partícula se encuentre en una zona libre del mapa. De esta forma, antes de actualizar su posición, compruebo que la posición anterior sea válida y, después de aplicar el movimiento, vuelvo a comprobar la nueva posición. Si una partícula termina dentro de una pared o un obstáculo, se descarta y se genera otra en una posición libre. Así consigo evitar que se mantengan partículas en lugares donde el robot no podría estar y, al mismo tiempo, conservar el número de partículas establecido para el algoritmo.
 
 ## Resultado Montecarlos
 
