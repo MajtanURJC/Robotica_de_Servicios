@@ -57,7 +57,7 @@ Cuando utilizaba un número bajo de partículas, el algoritmo tardaba muchísimo
 
 Después de realizar distintas pruebas, finalmente elegí utilizar **500 partículas**, ya que consideré que era un valor que ofrecía un equilibrio entre ambos problemas. Con esta cantidad conseguía una convergencia suficientemente rápida sin perjudicar tanto la calidad de la localización. Por tanto, fue el valor que mejores resultados me proporcionó en las pruebas realizadas.
 
-## Problemas con la posición de las partículas
+### Problemas con la posición de las partículas
 
 Otro de los problemas que he tenido durante el desarrollo ha sido controlar la posición de las partículas dentro del mapa. Al principio, algunas partículas llegaban a situarse dentro de las paredes o en zonas ocupadas por obstáculos, lo que provocaba que la distribución de partículas no fuera correcta y podía afectar al funcionamiento del algoritmo.
 
@@ -70,6 +70,16 @@ Fue un aspecto que tuve que ajustar durante las pruebas, ya que era importante e
 Durante el desarrollo, me encontré con un problema: algunas partículas podían acabar situándose dentro de las paredes o de los obstáculos del mapa después de aplicar el movimiento. Esto suponía un problema, ya que esas posiciones no son válidas y no representan una posible ubicación real del robot. Además, podían afectar negativamente a la estimación de su posición y al funcionamiento del filtro de partículas.
 
 Para solucionarlo, he implementado una comprobación que verifica que la posición de cada partícula se encuentre en una zona libre del mapa. De esta forma, antes de actualizar su posición, compruebo que la posición anterior sea válida y, después de aplicar el movimiento, vuelvo a comprobar la nueva posición. Si una partícula termina dentro de una pared o un obstáculo, se descarta y se genera otra en una posición libre. Así consigo evitar que se mantengan partículas en lugares donde el robot no podría estar y, al mismo tiempo, conservar el número de partículas establecido para el algoritmo.
+
+### Elección de la posición 
+
+Una vez que se tienen las partículas con sus respectivos pesos, el siguiente paso es obtener una estimación de la posición del robot a partir de ellas. Para ello, he implementado un método que utiliza como referencia la partícula que tiene el mayor peso, es decir, aquella cuya posición es más probable según las lecturas del láser.
+
+A partir de esta partícula, selecciono todas aquellas que se encuentran a menos de un metro de distancia. De esta forma, se agrupan las partículas que representan posiciones similares y se evita tener en cuenta otras que puedan estar demasiado alejadas. Con las partículas seleccionadas, calculo la media de sus coordenadas X e Y para obtener la posición estimada del robot. También calculo la orientación media teniendo en cuenta los ángulos de las partículas del grupo.
+
+He elegido este método en lugar de calcular directamente la media de todas las partículas porque pueden existir grupos de partículas en distintas zonas del mapa, especialmente cuando todavía hay bastante incertidumbre sobre la posición del robot. Si se utilizaran todas para calcular la media, las partículas que están muy alejadas podrían desplazar la estimación hacia una posición que no representa realmente ninguna de las zonas más probables. Al tomar como referencia la partícula con mayor peso y utilizar únicamente las que están cerca de ella, consigo que la estimación se centre en el grupo de partículas más probable.
+
+Así, en lugar de utilizar únicamente la posición de una partícula, se aprovecha la información de varias partículas cercanas para obtener una estimación más estable y representativa de la posición y orientación del robot.
 
 ## Resultado Montecarlos
 
