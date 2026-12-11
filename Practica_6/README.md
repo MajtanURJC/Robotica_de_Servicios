@@ -49,7 +49,12 @@ Por último, he comprobado que la descarga se ha realizado correctamente y he co
 
 ```bash
 du -sh ./dataset
+
 ls -lh ./dataset
 ```
 
 De esta forma, ya tengo preparado el entorno de trabajo y descargado el dataset que utilizaré en los siguientes pasos para analizar los datos y entrenar la red neuronal.
+
+
+## Dataset propio:
+docker run --rm -it --gpus all   --device /dev/dri   -v ~/dataset:/dataset   -p 6080-6090:6080-6090   -p 7163:7163   jderobot/robotics-backend:4.10.3
