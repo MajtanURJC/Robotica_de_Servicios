@@ -58,3 +58,8 @@ De esta forma, ya tengo preparado el entorno de trabajo y descargado el dataset 
 
 ## Dataset propio:
 docker run --rm -it --gpus all   --device /dev/dri   -v ~/dataset:/dataset   -p 6080-6090:6080-6090   -p 7163:7163   jderobot/robotics-backend:4.10.3
+
+
+## Prueba sin separar carpetas
+
+6058 imagenes
