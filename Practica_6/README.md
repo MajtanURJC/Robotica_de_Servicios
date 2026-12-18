@@ -445,6 +445,7 @@ Durante el entrenamiento he observado que aparece overfitting aproximadamente a 
 
 Finalmente, el objetivo es utilizar el modelo mediante ONNX Runtime para que el robot pueda realizar el seguimiento de la línea directamente a partir de las imágenes de su cámara, aprendiendo el comportamiento del controlador utilizado para generar el dataset.
 
+## Video
 Video Comportamiento Dataset e2e:
 
 https://youtu.be/KhdppO0VUrU
