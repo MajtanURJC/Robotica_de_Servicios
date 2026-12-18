@@ -444,3 +444,27 @@ Con estos datos he entrenado una red neuronal convolucional basada en PilotNet, 
 Durante el entrenamiento he observado que aparece overfitting aproximadamente a partir de la época 11, por lo que he detenido las pruebas para evitar seguir ajustando excesivamente la red a los datos de entrenamiento.
 
 Finalmente, el objetivo es utilizar el modelo mediante ONNX Runtime para que el robot pueda realizar el seguimiento de la línea directamente a partir de las imágenes de su cámara, aprendiendo el comportamiento del controlador utilizado para generar el dataset.
+
+Video Comportamiento Dataset e2e:
+
+https://youtu.be/KhdppO0VUrU
+
+Video dataset sin clasificar:
+
+https://youtu.be/yx3ERZbKKJo
+
+Video dataset clasificado:
+
+https://youtu.be/g0qve1edeys
+
+Videos robustez:
+
+Aumentando mucho la velocidad para demostrar robustez
+https://youtu.be/x0EwHryMs9U
+
+Recuperar la linea:
+https://github.com/user-attachments/assets/8a54194c-aabf-42bb-a41b-8df3c7310a51
+
+
+
+
