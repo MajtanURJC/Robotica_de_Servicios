@@ -464,6 +464,10 @@ Aumentando mucho la velocidad para demostrar robustez
 
 https://youtu.be/x0EwHryMs9U
 
+Prueba en el peor Circuito: Montecarlo:
+
+https://youtu.be/sHClIVbxe2M
+
 Recuperar la linea:
 
 https://github.com/user-attachments/assets/8a54194c-aabf-42bb-a41b-8df3c7310a51
