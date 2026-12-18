@@ -445,6 +445,10 @@ Durante el entrenamiento he observado que aparece overfitting aproximadamente a 
 
 Finalmente, el objetivo es utilizar el modelo mediante ONNX Runtime para que el robot pueda realizar el seguimiento de la línea directamente a partir de las imágenes de su cámara, aprendiendo el comportamiento del controlador utilizado para generar el dataset.
 
+## Histograma Dataset_separado
+
+<img width="1003" height="637" alt="Captura desde 2026-12-18 12-54-00" src="https://github.com/user-attachments/assets/1d065372-aa8c-46e1-b9f7-c831d3b3980c" />
+
 ## Video
 Video Comportamiento Dataset e2e:
 
