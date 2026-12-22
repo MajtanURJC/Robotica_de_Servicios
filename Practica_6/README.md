@@ -240,8 +240,8 @@ Entrenar la red consiste en repetir muchas veces el mismo proceso: la red predic
 
 Durante cada época realizo dos fases:
 
-- **Entrenamiento:** la red recibe las imágenes, calcula las predicciones y actualiza sus pesos mediante retropropagación del error.
-- **Validación:** evalúo el modelo con imágenes que no se han utilizado para actualizar sus pesos, calculando la pérdida sin realizar modificaciones en la red.
+- Entrenamiento: la red recibe las imágenes, calcula las predicciones y actualiza sus pesos mediante retropropagación del error.
+- Validación: evalúo el modelo con imágenes que no se han utilizado para actualizar sus pesos, calculando la pérdida sin realizar modificaciones en la red.
 
 Al finalizar cada época imprimo tanto la pérdida de entrenamiento como la de validación.
 
@@ -284,7 +284,7 @@ Esta forma de evaluar tiene una limitación: depende de mi propia observación y
 
 Entrenar una red y usarla son dos cosas distintas. Al entrenar, la red va viendo muchas imágenes y corrigiendo sus pesos poco a poco, lo que lleva tiempo y bastante cálculo. Una vez entrenada, los pesos ya no cambian: solo hay que darle una imagen y ver qué velocidades devuelve. A esto se le llama **inferencia**. En un robot, además, tiene que ser rápido, porque si la respuesta llega tarde ya no sirve.
 
-Para pasar de una fase a la otra uso **ONNX**, un formato que guarda en un archivo la red completa: las operaciones que hace y los pesos que ha aprendido. Así puedo entrenar el modelo en PyTorch y luego usarlo en el robot sin tener que instalar allí todo lo del entrenamiento.
+Para pasar de una fase a la otra uso ONNX, un formato que guarda en un archivo la red completa: las operaciones que hace y los pesos que ha aprendido. Así puedo entrenar el modelo en PyTorch y luego usarlo en el robot sin tener que instalar allí todo lo del entrenamiento.
 
 ### 5.1. Motor de inferencia y aceleración por GPU
 
@@ -311,7 +311,7 @@ Este planteamiento se conoce como **aprendizaje por imitación**. El controlador
 
 Su principal limitación es que la red solo conoce situaciones parecidas a las del dataset. Un pequeño error puede desviar el vehículo hacia una posición poco representada, donde la siguiente predicción será menos fiable y el error puede acumularse. Por ello es importante que los datos incluyan curvas y recuperaciones, además de trayectorias correctas.
 
-Como medida de seguridad, las velocidades se limitan al rango observado en el dataset, lo que evita enviar órdenes extremas ante una predicción anómala.
+Como medida de seguridad, las velocidades se limitan al rango observado en el dataset, lo que evita enviar órdenes extremas ante una predicción extraña.
 
 ## Histograma Dataset_separado
 
