@@ -172,7 +172,7 @@ img_123456789.png,6.0,0.15
 img_123456790.png,5.8,0.20
 ```
 
-No guardo todas las imágenes, sino que almaceno una imagen cada 10 iteraciones del bucle de control. De esta manera reduzco la cantidad de imágenes repetidas y el tamaño del dataset.
+No guardo todas las imágenes, sino que almaceno una imagen cada 10 iteraciones del bucle de control. De esta manera reduzco la cantidad de imágenes repetidas y el tamaño del dataset y así consigo que el entrenamiento sea menos costoso, además considero que es suficiente para entrenar el dataset de manera robusta y que sea a su vez un resultado robusto.
 
 Cada imagen se guarda con un nombre único basado en el tiempo en nanosegundos:
 
@@ -201,17 +201,16 @@ docker run --rm -it --gpus all \
 
 Con este comando monto la carpeta `~/dataset` de mi sistema dentro del contenedor como `/dataset`.
 
-De esta forma, las imágenes y el archivo CSV generados durante la ejecución se almacenan directamente en mi ordenador y no se pierden al finalizar el contenedor.
+De esta forma, las imágenes y el archivo CSV generados durante la ejecución se almacenan directamente en mi ordenador y no se pierden al finalizar el contenedor, además, me ahorro tener que descargarlas ya que lo hice la primera vez y descargar todas esas imagenes me tardaba una eternidad, por lo que con la partición consigo que se guarden directamente en mi ordenador.
 
 ### 3.5. Dataset obtenido
 
-Después de realizar distintas ejecuciones y pruebas, he conseguido recopilar un total de **6058 imágenes**.
+Después de realizar distintas ejecuciones y pruebas, he conseguido recopilar un total de 6058 imágenes.
 
-Por ahora, estoy trabajando con todas las imágenes juntas, sin crear carpetas independientes para entrenamiento y validación.
 
 He realizado pruebas con distintas configuraciones y, hasta el momento, los resultados que mejor me han funcionado son los obtenidos utilizando este dataset completo.
 
-El dataset se encuentra disponible en el repositorio de GitHub del proyecto.
+El dataset se encuentra disponible en el repositorio de GitHub del proyecto, como dataset_sin_separar.
 
 ## 4. Entrenamiento de mi propia red neuronal
 
@@ -243,7 +242,7 @@ IMG_WIDTH = 200
 IMG_HEIGHT = 66
 ```
 
-Todas las imágenes se redimensionan a esta resolución y posteriormente se convierten a tensores mediante `ToTensor()`.
+Todas las imágenes se redimensionan a esta resolución y posteriormente se convierten a tensores mediante `ToTensor()` para el posterior entrenamiento.
 
 ### 4.2. División entre entrenamiento y validación
 
@@ -266,20 +265,15 @@ También he establecido una semilla aleatoria (`SEED = 42`) para que la divisió
 
 ### 4.3. Normalización de las velocidades
 
-Antes de entrenar la red, normalizo las etiquetas correspondientes a las velocidades lineal y angular.
+La red predice a la vez dos magnitudes distintas: la velocidad lineal y la velocidad angular. Cada una tiene sus propias unidades y su propio rango, y esta diferencia de escala afecta directamente al aprendizaje.
 
-Para ello, calculo la media y la desviación estándar utilizando exclusivamente los datos de entrenamiento:
+La función de pérdida es el error cuadrático medio, que combina los errores de ambas salidas en un único valor. Sin normalizar, la magnitud con mayor variabilidad tendería a dominar la pérdida, y la red se centraría en reducir su error a costa de la otra. En este problema sería especialmente perjudicial descuidar la velocidad angular, ya que de ella depende que el vehículo siga la trayectoria.
 
-```python
-target_mean = y_train.mean(axis=0)
-target_std = y_train.std(axis=0).copy()
-```
+Para evitarlo aplico una estandarización: a cada velocidad se le resta su media y se divide entre su desviación estándar. Ambas quedan así con media cercana a 0 y desviación cercana a 1, por lo que tienen un peso comparable en la pérdida. Además, trabajar con salidas centradas y de magnitud moderada favorece un entrenamiento más estable.
 
-Posteriormente, utilizo estos valores para normalizar tanto las etiquetas de entrenamiento como las de validación.
+La media y la desviación estándar se calculan exclusivamente con los datos de entrenamiento, y esos mismos valores se aplican a los de validación. Si se utilizara el conjunto completo, el entrenamiento incorporaría información de los datos de validación, lo que se conoce como **fuga de datos** (*data leakage*), y la evaluación dejaría de ser completamente independiente.
 
-Esto permite que la red trabaje con valores de salida en una escala más adecuada para el proceso de aprendizaje.
-
-Guardo también la media y la desviación estándar junto con los pesos del modelo para poder recuperar posteriormente las velocidades originales durante la inferencia.
+Como consecuencia, la red aprende a predecir velocidades normalizadas, que no pueden enviarse directamente al robot. Es necesario aplicar la transformación inversa, multiplicando por la desviación estándar y sumando la media, para recuperar los valores en sus unidades originales. Por ello, ambos parámetros se conservan junto con los pesos y forman parte del modelo: sin ellos, sus predicciones no podrían interpretarse correctamente.
 
 ### 4.4. Arquitectura de la red neuronal: PilotNet
 
@@ -306,7 +300,7 @@ Por tanto, la red recibe una imagen RGB de 200x66 píxeles y devuelve dos valore
 
 ### 4.5. Configuración del entrenamiento
 
-Para entrenar el modelo he utilizado los siguientes parámetros:
+Entrenar la red consiste en repetir muchas veces el mismo proceso: la red predice unas velocidades, se mide cuánto se ha equivocado y se ajustan sus pesos para reducir ese error. Los parámetros elegidos determinan cómo se realiza este proceso:
 
 | Parámetro | Valor |
 |---|---|
@@ -316,14 +310,17 @@ Para entrenar el modelo he utilizado los siguientes parámetros:
 | Número máximo de épocas | 20 |
 | Learning rate | 0.001 |
 | Optimizador | Adam |
-| Función de pérdida | MSELoss |
-| Entrenamiento | 80 % |
-| Validación | 20 % |
+| Función de pérdida | MSE |
+| Entrenamiento / Validación | 80 % / 20 % |
 | Semilla | 42 |
 
-He utilizado el optimizador Adam para actualizar los pesos de la red y la función de pérdida MSE (Mean Squared Error) para medir la diferencia entre las velocidades predichas y las velocidades reales del dataset.
-
-Además, el entrenamiento utiliza CUDA cuando detecta una GPU compatible, y en caso contrario ejecuta el modelo en CPU.
+- Función de pérdida (MSE): mide el error de la red. Calcula la diferencia entre la velocidad predicha y la real y la eleva al cuadrado, por lo que los errores grandes penalizan mucho más que los pequeños. Es adecuada para este problema porque se predicen valores numéricos continuos y no categorías.
+- Optimizador (Adam): decide cómo modificar los pesos para reducir el error. Adapta el tamaño del ajuste a cada peso, por lo que suele funcionar bien sin necesidad de configurarlo demasiado.
+- Learning rate: indica cómo de grandes son esos ajustes. Si es muy alto, el entrenamiento puede volverse inestable; si es muy bajo, la red aprende muy despacio.
+- Batch: es el número de imágenes que se procesan antes de cada ajuste. Usar grupos es más estable que ajustar con una sola imagen y necesita menos memoria que utilizar todas a la vez.
+- Épocas: una época es una pasada completa por los datos de entrenamiento. Con pocas, la red no aprende lo suficiente; con demasiadas, puede memorizar los datos en lugar de generalizar, lo que se conoce como sobreajuste (*overfitting*).
+- Entrenamiento y validación:** la red aprende con el 80 % de los datos, y el 20 % restante sirve para comprobar cómo responde ante imágenes que no ha utilizado para aprender. Se conserva el modelo con menor error de validación, que no tiene por qué ser el de la última época.
+- Semilla: fija el punto de partida de los procesos aleatorios, como el reparto de los datos o los pesos iniciales, para que los resultados sean más fáciles de reproducir.
 
 ### 4.6. Entrenamiento y validación
 
@@ -352,102 +349,46 @@ El entrenamiento me ha permitido comprobar que la arquitectura es capaz de apren
 
 El modelo entrenado se guarda inicialmente en formato PyTorch (`best_model.pth`).
 
+
 ## 5. Ejecución del modelo mediante ONNX
 
-Una vez entrenada la red neuronal, el siguiente paso es utilizarla para controlar directamente el robot.
+Entrenar una red y usarla son dos cosas distintas. Al entrenar, la red va viendo muchas imágenes y corrigiendo sus pesos poco a poco, lo que lleva tiempo y bastante cálculo. Una vez entrenada, los pesos ya no cambian: solo hay que darle una imagen y ver qué velocidades devuelve. A esto se le llama **inferencia**. En un robot, además, tiene que ser rápido, porque si la respuesta llega tarde ya no sirve.
 
-Para ello, utilizo ONNX Runtime, que permite ejecutar modelos exportados desde PyTorch sin necesidad de realizar el entrenamiento dentro del entorno del robot.
+Para pasar de una fase a la otra uso **ONNX**, un formato que guarda en un archivo la red completa: las operaciones que hace y los pesos que ha aprendido. Así puedo entrenar el modelo en PyTorch y luego usarlo en el robot sin tener que instalar allí todo lo del entrenamiento.
 
-El modelo utilizado durante la ejecución debe estar disponible en formato `model.onnx`.
+### 5.1. Motor de inferencia y aceleración por GPU
 
-### 5.1. Carga del modelo
+ONNX solo describe el modelo, por lo que hace falta un motor que lo ejecute. En este caso es ONNX Runtime, que carga el grafo, lo optimiza y reparte sus operaciones en el hardware disponible.
 
-En primer lugar, utilizo ONNX Runtime para cargar el modelo:
+La ejecución se realiza en una GPU NVIDIA mediante CUDA. Las redes convolucionales aplican los mismos filtros sobre toda la imagen, con operaciones en gran parte independientes entre sí. Por eso se adaptan bien al paralelismo de una GPU, que permite reducir el tiempo de inferencia.
 
-```python
-session = ort.InferenceSession(
-    model_path,
-    providers=[
-        "CUDAExecutionProvider",
-        "CPUExecutionProvider"
-    ]
-)
-```
+### 5.2. Coherencia en el preprocesamiento
 
-He configurado el uso de GPU NVIDIA mediante CUDA, pero también he añadido un mecanismo de fallback para que, si no se puede inicializar la GPU, el modelo se ejecute automáticamente en CPU.
+Una red solo es fiable con datos similares a los que ha visto al entrenar. Si las imágenes llegan con otro tamaño, orden de colores o escala, las predicciones pueden ser incorrectas aunque el modelo esté bien entrenado, y sin que se produzca ningún error visible.
 
-De esta manera, puedo utilizar aceleración por GPU cuando está disponible sin impedir la ejecución del programa en otros entornos.
+Por este motivo, cada imagen de la cámara recibe el mismo tratamiento que en el entrenamiento:
 
-### 5.2. Preprocesamiento de las imágenes
+- Tamaño: se reduce a una resolución fija, ya que las capas finales esperan un número concreto de características. También disminuye el coste de cálculo.
+- Color: se utiliza el mismo orden de canales, porque los filtros aprenden a responder a colores concretos.
+- Escala: los píxeles se llevan al intervalo [0, 1], el mismo rango numérico con el que se ajustaron los pesos.
+- Estructura: los datos se organizan por lotes, canales, alto y ancho, que es la disposición que espera la red.
 
-En cada iteración del bucle principal obtengo una imagen de la cámara mediante HAL.
+### 5.3. Control de extremo a extremo
 
-A continuación, realizo el mismo preprocesamiento utilizado durante el entrenamiento:
+El sistema sigue un enfoque de extremo a extremo (*end-to-end*): la red relaciona directamente la imagen con las velocidades lineal y angular, sin etapas intermedias como detectar la línea o calcular el error.
 
-1. Redimensiono la imagen a 200x66 píxeles.
-2. Convierto la imagen de BGR a RGB.
-3. Normalizo los valores de los píxeles al intervalo [0, 1].
-4. Cambio el orden de las dimensiones de HWC a CHW.
-5. Añado la dimensión correspondiente al batch.
+Este planteamiento se conoce como **aprendizaje por imitación**. El controlador PID utilizado para generar el dataset actúa como experto y la red aprende a reproducir su comportamiento. Durante la ejecución el PID ya no interviene.
 
-Así obtengo un tensor con la forma:
+Su principal limitación es que la red solo conoce situaciones parecidas a las del dataset. Un pequeño error puede desviar el vehículo hacia una posición poco representada, donde la siguiente predicción será menos fiable y el error puede acumularse. Por ello es importante que los datos incluyan curvas y recuperaciones, además de trayectorias correctas.
 
-```python
-(1, 3, 66, 200)
-```
-
-Este formato coincide con la entrada esperada por la red neuronal.
-
-### 5.3. Inferencia y control del robot
-
-Una vez preparada la imagen, ejecuto la inferencia:
-
-```python
-prediction = session.run(
-    [output_name],
-    {input_name: x}
-)[0]
-```
-
-La red devuelve dos valores:
-
-```python
-v = float(prediction[0][0])
-w = float(prediction[0][1])
-```
-
-Estos valores corresponden a las velocidades lineal y angular que debe aplicar el vehículo.
-
-Antes de enviarlos al robot, establezco unos límites para evitar valores fuera del rango previsto.
-
-Finalmente, envío las velocidades mediante:
-
-```python
-HAL.setV(v)
-HAL.setW(w)
-```
-
-De esta forma, el robot utiliza directamente las predicciones de la red neuronal para decidir cómo desplazarse, sin necesidad de ejecutar el controlador PID utilizado durante la recopilación del dataset.
-
-También utilizo `WebGUI.showImage()` para visualizar la imagen de la cámara durante la ejecución y poder comprobar el funcionamiento del sistema.
-
-Por último, utilizo `Frequency.tick(50)` para mantener la frecuencia de ejecución del bucle en 50 Hz.
-
-## 6. Conclusiones
-
-Durante el desarrollo de esta práctica he pasado de utilizar un modelo proporcionado inicialmente por el profesor a desarrollar mi propio sistema de recopilación de datos y entrenamiento de una red neuronal.
-
-Primero he realizado pruebas con el modelo existente para familiarizarme con el control End-to-End. Posteriormente, he implementado un controlador basado en visión artificial y PID para generar un dataset propio con imágenes de la cámara y sus correspondientes velocidades.
-
-Con estos datos he entrenado una red neuronal convolucional basada en PilotNet, utilizando PyTorch y realizando una división entre entrenamiento y validación.
-
-Durante el entrenamiento he observado que aparece overfitting aproximadamente a partir de la época 11, por lo que he detenido las pruebas para evitar seguir ajustando excesivamente la red a los datos de entrenamiento.
-
-Finalmente, el objetivo es utilizar el modelo mediante ONNX Runtime para que el robot pueda realizar el seguimiento de la línea directamente a partir de las imágenes de su cámara, aprendiendo el comportamiento del controlador utilizado para generar el dataset.
+Como medida de seguridad, las velocidades se limitan al rango observado en el dataset, lo que evita enviar órdenes extremas ante una predicción anómala.
 
 ## Histograma Dataset_separado
 
 <img width="1003" height="637" alt="Captura desde 2026-12-18 12-54-00" src="https://github.com/user-attachments/assets/1d065372-aa8c-46e1-b9f7-c831d3b3980c" />
+
+Para el histograma he utiilzado el codigo que está en hist.py y se ve como exceptuando la recta está muy balanceado paralelamente, es decir hay my parecido de derecha e izquierda y también hay 
+muy parecido de derecha fuerte e izquierda fuerte.
 
 ## Video
 Video Comportamiento Dataset e2e:
