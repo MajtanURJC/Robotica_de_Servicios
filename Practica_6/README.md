@@ -4,7 +4,7 @@ Antes de nada, destacar que los datasets utilizados no estan en la entrega por e
 
 https://huggingface.co/datasets/JdeRobot/e2e-visual-control-combined-dataset
 
-Que se encuentra disponible en la documentación de la práctica
+Que se encuentra disponible en la documentación de la práctica.
 
 ## 1. Instalación del entorno y descarga del dataset
 
