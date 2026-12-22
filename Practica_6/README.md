@@ -73,7 +73,7 @@ Después de realizar las primeras pruebas con el modelo del profesor, he decidid
 
 Para ello, he utilizado la practica 2 del año pasado para controlar el coche y he añadido una parte del codigo para guardar las imagenes, por lo que no he tenido que implementar el controlador para conducir el coche.
 
-Cabe destacar que para la recopilación de imagenes que voy a explicar posteriormente he grabado todos los circuitos del entorno y en ambos sentidos, a su vez he grabado choques y recuperaciones para que la red neuronal sepa que hacer si pierde la linea.
+Cabe destacar que para la recopilación de imagenes que voy a explicar posteriormente he grabado todos los circuitos del entorno y en ambos sentidos menos en el circuito simple, que después utilizare como test para saber como de ajustada está la red neuronal, a su vez he grabado choques y recuperaciones para que la red neuronal sepa que hacer si pierde la linea.
 
 ### 3.1. Recopilación de imágenes y velocidades
 
