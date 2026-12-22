@@ -317,8 +317,7 @@ Como medida de seguridad, las velocidades se limitan al rango observado en el da
 
 <img width="1003" height="637" alt="Captura desde 2026-12-18 12-54-00" src="https://github.com/user-attachments/assets/1d065372-aa8c-46e1-b9f7-c831d3b3980c" />
 
-Para el histograma he utiilzado el codigo que está en hist.py y se ve como exceptuando la recta está muy balanceado paralelamente, es decir hay my parecido de derecha e izquierda y también hay 
-muy parecido de derecha fuerte e izquierda fuerte.
+Se puede ver como el dataset_separado tiene muchisimas muestras de rectas ya que es lo que más abunda en el sistema, después podemos ver que hay mas curvas a derecha que a izquierda, pero con curvas extremas está muy igualado.
 
 ## Video
 Video Comportamiento Dataset e2e:
