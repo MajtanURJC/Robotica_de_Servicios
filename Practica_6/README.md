@@ -4,7 +4,7 @@
 
 Lo primero que he hecho ha sido preparar el entorno de trabajo e instalar el dataset que voy a utilizar para entrenar el modelo de control visual End-to-End.
 
-Para ello, he creado una carpeta para el proyecto y, dentro de ella, he creado un entorno virtual de Python (`venv`). De esta manera, todas las librerías que utilice estarán aisladas del resto de instalaciones de Python del sistema.
+Para ello, he creado una carpeta para el proyecto y, dentro de ella, he creado un entorno virtual de Python (`venv`). De esta manera, todas las librerías que utilice estarán aisladas del resto de instalaciones de Python del sistema, además, hay librerias que no se pueden instalar a no ser que hagas un --break-packages por lo que con un entorno virtual no tengo el riesgo de corromper archivos del sistema:
 
 Primero, he creado la carpeta del proyecto:
 
@@ -69,87 +69,15 @@ Estas primeras pruebas me han servido como punto de partida antes de desarrollar
 
 ## 3. Creación de un dataset propio
 
-Después de realizar las primeras pruebas con el modelo del profesor, he decidido crear mi propio dataset para entrenar una red neuronal con imágenes y velocidades obtenidas directamente del robot.
+Después de realizar las primeras pruebas con el modelo del profesor, he decidido crear mi propio dataset para entrenar una red neuronal con imágenes y velocidades obtenidas directamente del coche.
 
-Para ello, he desarrollado un controlador basado en visión artificial y controladores PID, cuyo objetivo es seguir una línea roja utilizando la cámara del vehículo.
+Para ello, he utilizado la practica 2 del año pasado para controlar el coche y he añadido una parte del codigo para guardar las imagenes, por lo que no he tenido que implementar el controlador para conducir el coche.
 
-### 3.1. Detección de la línea roja
+Cabe destacar que para la recopilación de imagenes que voy a explicar posteriormente he grabado todos los circuitos del entorno y en ambos sentidos, a su vez he grabado choques y recuperaciones para que la red neuronal sepa que hacer si pierde la linea.
 
-En primer lugar, obtengo la imagen de la cámara mediante:
+### 3.1. Recopilación de imágenes y velocidades
 
-```python
-image = HAL.getImage()
-```
-
-A continuación, convierto la imagen del espacio de color BGR a HSV:
-
-```python
-hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-```
-
-He utilizado el espacio HSV porque permite identificar los colores de una forma más sencilla, separando la información del tono, la saturación y el brillo.
-
-Para detectar el color rojo he creado dos rangos, ya que este color aparece en los dos extremos del canal H:
-
-```python
-r1_inf = np.array([0, 100, 100])
-r1_sup = np.array([10, 255, 255])
-
-r2_inf = np.array([160, 100, 100])
-r2_sup = np.array([179, 255, 255])
-```
-
-Con estos rangos genero dos máscaras y las combino para obtener una única máscara que contiene los píxeles correspondientes a la línea roja.
-
-Posteriormente, utilizo los momentos de la imagen para calcular el centroide de la región detectada:
-
-```python
-M = cv2.moments(mask)
-```
-
-A partir de estos momentos obtengo la coordenada horizontal del centro de la línea:
-
-```python
-cx = int(M["m10"] / M["m00"])
-```
-
-Conociendo el centro de la imagen, calculo el error horizontal entre el centro de la cámara y el centro de la línea.
-
-### 3.2. Control mediante PID
-
-Una vez calculado el error, utilizo un controlador PID para determinar la velocidad angular del robot.
-
-He ajustado los parámetros del controlador mediante distintas pruebas, hasta conseguir un seguimiento de la línea suficientemente estable.
-
-Los parámetros utilizados para el giro son:
-
-```python
-Kp_w = 0.006
-Ki_w = 0.0000042
-Kd_w = 0.020
-```
-
-También he implementado un controlador para regular la velocidad lineal en función de la desviación respecto a la línea.
-
-Los parámetros utilizados son:
-
-```python
-Kp_v = 0.016
-Kd_v = 0.013
-
-Vmax = 6
-Vmin = 3.0
-```
-
-La idea es que el vehículo circule a mayor velocidad cuando está centrado respecto a la línea y reduzca su velocidad cuando aumenta la desviación.
-
-Además, he añadido un comportamiento para cuando la cámara deja de detectar la línea. En ese caso, el vehículo reduce su velocidad y gira siguiendo el último sentido de giro registrado, intentando recuperar la línea.
-
-De esta manera, consigo generar un comportamiento de conducción que utilizaré como referencia para crear los datos de entrenamiento.
-
-### 3.3. Recopilación de imágenes y velocidades
-
-Una vez implementado el controlador, he añadido un sistema para guardar las imágenes capturadas por la cámara junto con las velocidades lineal y angular calculadas por los PID.
+Con el controlador, que voy a utilizar como experto para aplicar el aprendizaje, creado anteriormente, he añadido un sistema para guardar las imágenes capturadas por la cámara junto con las velocidades lineal y angular calculadas por los PID.
 
 He creado una carpeta llamada `/dataset` para almacenar los datos:
 
@@ -184,33 +112,19 @@ Si la imagen se guarda correctamente, escribo en el CSV su nombre y las velocida
 
 Así consigo construir un dataset propio en el que cada imagen tiene asociadas las velocidades que estaba aplicando el controlador PID en ese momento.
 
-### 3.4. Ejecución mediante Docker
-
-Para ejecutar el entorno del robot y recopilar las imágenes, he utilizado el contenedor proporcionado por JdeRobot.
-
-El comando utilizado ha sido:
-
-```bash
-docker run --rm -it --gpus all \
-    --device /dev/dri \
-    -v ~/dataset:/dataset \
-    -p 6080-6090:6080-6090 \
-    -p 7163:7163 \
-    jderobot/robotics-backend:4.10.3
-```
-
-Con este comando monto la carpeta `~/dataset` de mi sistema dentro del contenedor como `/dataset`.
-
-De esta forma, las imágenes y el archivo CSV generados durante la ejecución se almacenan directamente en mi ordenador y no se pierden al finalizar el contenedor, además, me ahorro tener que descargarlas ya que lo hice la primera vez y descargar todas esas imagenes me tardaba una eternidad, por lo que con la partición consigo que se guarden directamente en mi ordenador.
-
-### 3.5. Dataset obtenido
+### 3.2. Dataset obtenido
 
 Después de realizar distintas ejecuciones y pruebas, he conseguido recopilar un total de 6058 imágenes.
 
+El simulador se ejecuta dentro de un contenedor de Docker, que tiene su propio sistema de archivos, separado del de mi ordenador. Por eso, en principio, las imágenes se guardaban dentro del contenedor y después había que descargarlas, algo que con miles de archivos tardaba mucho.
+
+Para evitarlo, he utilizado un volumen compartido, que conecta una carpeta de mi ordenador con otra del contenedor. Las dos muestran el mismo contenido, así que cada imagen que guarda el programa aparece directamente en mi ordenador, sin tener que descargarla. Además, las imágenes no se pierden aunque se elimine el contenedor.
+
+Esto me ha permitido grabar, revisar las imágenes y volver a entrenar mucho más rápido, y ha hecho más fácil probar con distintas versiones del dataset.
 
 He realizado pruebas con distintas configuraciones y, hasta el momento, los resultados que mejor me han funcionado son los obtenidos utilizando este dataset completo.
 
-El dataset se encuentra disponible en el repositorio de GitHub del proyecto, como dataset_sin_separar.
+El dataset se encuentra disponible en el repositorio de GitHub del proyecto, como `dataset_sin_separar`.
 
 ## 4. Entrenamiento de mi propia red neuronal
 
@@ -348,6 +262,22 @@ He preferido quedarme con el modelo que ofrece mejores resultados de validación
 El entrenamiento me ha permitido comprobar que la arquitectura es capaz de aprender la relación entre las imágenes y las velocidades, aunque todavía sería interesante seguir experimentando con los datos y los parámetros para mejorar la capacidad de generalización.
 
 El modelo entrenado se guarda inicialmente en formato PyTorch (`best_model.pth`).
+
+### 4.8. Evaluación del modelo (test)
+
+No he separado un conjunto de test dentro del dataset, solo entrenamiento y validación. El test lo hago yo directamente, probando la red entrenada sobre el circuito y comprobando cómo conduce.
+
+He decidido hacerlo así porque un error bajo en las imágenes no garantiza que el coche conduzca bien. En un dataset, cada imagen se evalúa por separado y un fallo no afecta a la siguiente. En el circuito, en cambio, cada decisión de la red cambia lo que el coche ve después, así que un error pequeño puede ir creciendo hasta sacarlo de la trayectoria. Eso solo se ve poniendo la red a conducir.
+
+Para decidir si el resultado es válido y robusto, me fijo en lo siguiente:
+
+- Válido: el coche completa el circuito sin salirse ni chocar.
+- Estable: sigue la trayectoria con suavidad, sin ir dando bandazos, y adapta la velocidad en las curvas.
+- Robusto: si se desvía un poco, es capaz de corregir y volver a la trayectoria, y se comporta de forma parecida en varias vueltas.
+
+Si alguno de estos puntos falla, reviso los datos o los parámetros, vuelvo a entrenar y repito la prueba.
+
+Esta forma de evaluar tiene una limitación: depende de mi propia observación y no da una medida numérica con la que comparar modelos de forma exacta. Aun así, es la prueba más cercana al objetivo real del proyecto, que es que el coche conduzca bien por sí solo.
 
 
 ## 5. Ejecución del modelo mediante ONNX
