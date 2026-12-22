@@ -1,5 +1,11 @@
 # Práctica 6 - Control End2End
 
+Antes de nada, destacar que los datasets utilizados no estan en la entrega por exceso de tamaño en la entrega sino que están aquí los dos creados en dataset_separado y dataset_sin_separar y que el del profesor se puede descargar desde este link:
+
+https://huggingface.co/datasets/JdeRobot/e2e-visual-control-combined-dataset
+
+Que se encuentra disponible en la documentación de la práctica
+
 ## 1. Instalación del entorno y descarga del dataset
 
 Lo primero que he hecho ha sido preparar el entorno de trabajo e instalar el dataset que voy a utilizar para entrenar el modelo de control visual End-to-End.
